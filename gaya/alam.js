@@ -23,5 +23,5 @@ const daun=(k=.006,o={})=>{const x=BH.mk({key:'daun'+k+(o.side||0),side:o.side??
  #ifdef USE_INSTANCING
  {vec2 q=vec2(instanceMatrix[3].x,instanceMatrix[3].z);float g=sin(uT*1.5+q.x*.16+q.y*.11)*.6+sin(uT*2.9+q.x*.5+position.y)*.25;float h=max(position.y,0.);transformed.xz+=vec2(1.,.5)*g*h*h*${k.toFixed(4)};gA=sin(uT*2.3+position.x*3.1+position.z*2.3+q.x)*.11;gS=length(instanceMatrix[0].xyz);}
  #endif`,vproj:'mvPosition.xy+=mat2(cos(gA),sin(gA),-sin(gA),cos(gA))*aO*gS;mvPosition.z+=length(aO)*gS*.35;gl_Position=projectionMatrix*mvPosition;',
- fcolor:'{float q=diffuseColor.a;diffuseColor.a=clamp((q-.44)/max(fwidth(q),.0015)+.5,0.,1.);if(diffuseColor.a<.04)discard;diffuseColor.rgb*=1.38;}'});x.alphaToCoverage=true;x.defines={...x.defines,RINGAN:1};return x};
+ fcolor:'{float q=diffuseColor.a;if(q<.44)discard;diffuseColor.a=1.;diffuseColor.rgb*=1.38;}'});x.defines={...x.defines,RINGAN:1};return x};
 return{map,UV,daun}};
