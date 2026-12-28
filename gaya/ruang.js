@@ -94,7 +94,7 @@ const masuk=async i=>{if(aktif||sibuk)return;sibuk=true;MULAI.dekat?.(i);const w
  try{await w;await bangun(i)}catch(e){console.error(e);sibuk=false;SELESAI(true);await buka();return}
  simpan={gr:{lift:post.gr.lift.value.clone(),gain:post.gr.gain.value.clone(),sat:post.gr.sat.value},ray:post.ray.value,hz:post.hz.value,sunD:U.sunD.value.clone(),glow:U.glow.value};MULAI(i);
  post.ganti(rs,sun);CH.pts.datar=0;U.uRg.value=1;const g=Rm.warnai||{};post.gr.lift.value.set(...(g.lift||[0,0,0]));post.gr.gain.value.set(...(g.gain||[1,1,1]));post.gr.sat.value=g.sat??1.08;post.ray.value=0;U.glow.value=g.silau??.35;U.sunD.value.copy(sun.userData.d);
- rs.add(badan);const m=Rm.mulai;LK.taruh(m[0],m[1],m[2]??PI);camY=m[2]??PI;camP=.12;aktif=true;ui.classList.add('on');document.body.classList.add('didalam');q('.nm').textContent='';k=-1;isiKt(null);mode=CALM?'jalan':'datang';tm=0;busur=null;snap=1;dekat=1;idle=0;yaw=pit=0;zoom=1;fov=50;
+ rs.add(badan);const m=Rm.mulai;LK.taruh(m[0],m[1],m[2]??PI);camY=m[2]??PI;camP=.12;aktif=true;ui.classList.add('on');document.body.classList.add('didalam');clearTimeout(namaT);namaT=0;q('.nm').textContent='';k=-1;isiKt(null);mode=CALM?'jalan':'datang';tm=0;busur=null;snap=1;dekat=1;idle=0;yaw=pit=0;zoom=1;fov=50;
  r.compile(rs,cam);await jeda(60);await buka();sibuk=false;if(!localStorage_('r')){petunjuk(SMALL?'Tap the arrows below for a guided tour, or walk with your left thumb':'Press the ← → keys below for a guided tour, or walk around yourself')}};
 const localStorage_=()=>false;let hT;const petunjuk=t=>{o.hint(t,5200)};
 const keluar=async()=>{if(!aktif||sibuk)return;sibuk=true;Rm.pergi?.(A_);bunyi(420,210,.4,.04);await tutup(Rm.warna,'');aktif=false;ui.classList.remove('on','lihat');tombol(null);document.body.classList.remove('didalam');post.ganti(null);CH.pts.datar=undefined;U.uRg.value=0;U.sunD.value.copy(simpan.sunD);U.glow.value=simpan.glow;post.ray.value=simpan.ray;post.hz.value=simpan.hz;post.gr.lift.value.copy(simpan.gr.lift);post.gr.gain.value.copy(simpan.gr.gain);post.gr.sat.value=simpan.gr.sat;uDim.value=1;badan.visible=true;buang();id=-1;SELESAI();await jeda(60);await buka();sibuk=false};
@@ -106,6 +106,8 @@ const ke=j=>{if(j===k&&mode==='lihat')return;const s=stops[j];if(!s)return;stops
  jalur=null;if(best){const m=LK.me,rt=LK.cari(m.x,m.z,best[0],best[1],boleh,6000);if(rt&&!CALM)jalur=rt;else LK.taruh(best[0],best[1])}};
 const boleh=(x,z)=>!larang(x,z)&&LK.bebas(x,z,gy(x,z),.34);
 const maju=n=>{if(!aktif||mode==='datang'&&tm<.5)return;ke(k<0?(n>0?0:stops.length-1):(k+n+stops.length)%stops.length)};
+// the big room name leaves with the arrival shot, also when the visitor cuts that short
+let namaT=0;const namaPergi=()=>{const e=q('.nm');if(!e.firstChild||namaT)return;e.classList.add('pg');namaT=setTimeout(()=>{namaT=0;e.innerHTML=''},850)};
 const lepas=()=>{if(mode!=='jalan'){stops[k]?.pergi?.(A_);mode='jalan';jalur=null;busur=null;const m=LK.me;camY=mode==='lihat'?camY:atan2(ct.x-cp.x,ct.z-cp.z);isiKt(null)}};
 const aksi=()=>{if(mode==='lihat'){const s=stops[k];s?.aksi?.(A_)}else if(dekatS>=0){const s=stops[dekatS];ke(dekatS);s.lgsg&&s.aksi?.(A_)}};
 const ray=new T.Raycaster;
@@ -128,8 +130,9 @@ const frame=(d,t,raw)=>{const m=LK.me,W=innerWidth,H=innerHeight,tall=W<H;tm+=d;
  // camera
  let F=50;idle+=d;
  if(mode==='datang'){const L=Rm.datang,u=io(tm/(Rm.lama||4.6)),n=L.length-1,x=u*n,i=min(n-1,floor(x)),f=x-i,A=L[max(0,i-1)],B=L[i],C=L[i+1],D=L[min(n,i+2)],cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);cp.set(...[0,1,2].map(q=>cr(A[q],B[q],C[q],D[q],f)));ct.set(...[3,4,5].map(q=>cr(A[q],B[q],C[q],D[q],f)));F=lerp(Rm.fov0||58,50,u)*(tall?1.18:1);ox=oy=0;
-  if(tm<=d*2)q('.nm').innerHTML=`<span>${Rm.nama}</span>`;if(tm>(Rm.lama||4.6)){mode='jalan';camY=m.h;q('.nm').innerHTML=''}if(tm>(Rm.lama||4.6)*.72)q('.nm').classList.add('pg');else q('.nm').classList.remove('pg')}
- else if(mode==='lihat'&&busur){const B=busur;B.t+=d;const u=io(B.t/B.L),g=bingkai(s);const mid=a_.copy(B.a).lerp(g.p,.5);mid.x*=.55;mid.z=lerp(mid.z,(RI.ukuran[2]+RI.ukuran[3])/2,.25);const q0=b_.copy(B.a).lerp(mid,u),q1=mid.lerp(g.p,u);cp.copy(q0.lerp(q1,u));
+  if(tm<=d*2)q('.nm').innerHTML=`<span>${Rm.nama}</span>`;if(tm>(Rm.lama||4.6)){mode='jalan';camY=m.h}if(tm>(Rm.lama||4.6)*.72)q('.nm').classList.add('pg');else q('.nm').classList.remove('pg')}
+ else namaPergi();
+ if(mode==='lihat'&&busur){const B=busur;B.t+=d;const u=io(B.t/B.L),g=bingkai(s);const mid=a_.copy(B.a).lerp(g.p,.5);mid.x*=.55;mid.z=lerp(mid.z,(RI.ukuran[2]+RI.ukuran[3])/2,.25);const q0=b_.copy(B.a).lerp(mid,u),q1=mid.lerp(g.p,u);cp.copy(q0.lerp(q1,u));
   const c=g.c,R=g.p.clone().sub(c),y=yaw+(CALM?0:sin(t*.21)*.022),p=clamp(pit+(CALM?0:sin(t*.17)*.010),-.35,.5);if(u>.98){R.multiplyScalar(zoom).applyAxisAngle(a_.set(0,1,0),y);R.y+=p*R.length();cp.copy(c).add(R)}else{yaw*=.9;pit*=.9}
   ct.lerpVectors(B.b,c,io(min(1,B.t/B.L*1.12)));F=lerp(B.f0,g.f,u);oy=lerp(oy,g.oy*H,1-exp(-d*3));ox=0}
  else{if(idle>1.1&&m.v>.5&&!CALM){const a=turn(camY,m.h);camY+=a*(1-exp(-d*(jalur?1.8:abs(a)>2.5?0:.9)*min(1,m.v/2)));camP=lerp(camP,.13,1-exp(-d*.6))}const S=sin(camY),Q=cos(camY),q_=jr*(tall?1.25:1),sm=tall?0:.36;b_.set(m.x-S*cos(camP)*q_-Q*sm,m.ys+1.55+sin(camP)*q_,m.z-Q*cos(camP)*q_+S*sm);a_.set(m.x,m.ys+1.55,m.z);const u=RI.ukuran;b_.x=clamp(b_.x,u[0]+.1,u[1]-.1);b_.z=clamp(b_.z,u[2]+.1,u[3]-.1);b_.y=clamp(b_.y,m.ys+.35,RI.tinggi-.5);const f=PD.bebas(a_,b_);dekat=f<dekat?lerp(dekat,f,1-exp(-d*16)):lerp(dekat,f,1-exp(-d*2.2));b_.lerpVectors(a_,b_,dekat);const e=snap||CALM?1:1-exp(-d*8);cp.lerp(b_,e);ct.lerp(a_.set(m.x+S*1.1-Q*sm,m.ys+1.5,m.z+Q*1.1+S*sm),e);F=tall?60:52;ox=lerp(ox,0,1-exp(-d*4));oy=lerp(oy,0,1-exp(-d*4))}
