@@ -3,7 +3,9 @@
 The 3D portfolio of Damar, an instructional designer in Yogyakarta. You walk through a Javanese village where each place is a chapter of the work, and step inside seven rooms with something to do in each.
 
 - `index.html` opens the village.
-- `short.html` is the short version, for visitors in a hurry or on a slow connection.
+- `short.html` is the one-page version. A day passes while you scroll through the jobs, and every piece of work opens from one list. It has no 3D engine, so it loads fast.
+- `viewer.html` shows the slide decks, videos, lessons and the Articulate course.
+- `karya/` holds the slides, videos and their previews. `media/early-career/` holds the Articulate course.
 - `projects/k12/` holds the ten lessons you can play.
 
 ## Put it online
@@ -21,4 +23,4 @@ Run `python3 -m http.server` in this folder, then open http://localhost:8000. Op
 
 ## Credits
 
-three.js (MIT). Body shape from Blender's human base meshes (CC0). Walking from the CMU motion capture library. Letters in Bricolage Grotesque (OFL).
+three.js (MIT). Body shape from Blender's human base meshes (CC0). Walking from the CMU motion capture library. Letters in Bricolage Grotesque and Big Shoulders (OFL).
