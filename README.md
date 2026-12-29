@@ -1,6 +1,6 @@
 # Damar Village
 
-The 3D portfolio of Damar, an instructional designer in Yogyakarta. You walk through a Javanese village where each place is a chapter of the work, and step inside seven rooms with something to do in each.
+The 3D portfolio of Damar, an instructional designer in Yogyakarta. You walk through a Javanese village where each place is a chapter of the work, and step inside eight rooms with something to do in each.
 
 - `index.html` opens the village.
 - `short.html` is the one-page version. A day passes while you scroll through the jobs, and every piece of work opens from one list. It has no 3D engine, so it loads fast.
