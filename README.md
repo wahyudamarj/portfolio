@@ -3,7 +3,7 @@
 The 3D portfolio of Damar, an instructional designer in Yogyakarta. You walk through a Javanese village where each place is a chapter of the work, and step inside eight rooms with something to do in each.
 
 - `index.html` opens the village.
-- `short.html` is the one-page version. A day passes while you scroll through the jobs, and every piece of work opens from one list. It has no 3D engine, so it loads fast.
+- `short.html` is the one-page version. A day passes while you scroll through the jobs, and every piece of work hangs in the evening sky as a paper lantern you can open. It loads fast, and the lantern scene only starts when you reach it.
 - `viewer.html` shows the slide decks, videos, lessons and the Articulate course.
 - `karya/` holds the slides, videos and their previews. `media/early-career/` holds the Articulate course.
 - `projects/k12/` holds the ten lessons you can play.

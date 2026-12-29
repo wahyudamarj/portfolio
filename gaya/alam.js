@@ -17,7 +17,7 @@ const a=C.getImageData(0,0,W,H),m=A.getImageData(0,0,W,H).data,d=new Uint8Array(
 const map=new T.DataTexture(d,W,H,T.RGBAFormat);map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true;
 const UV={rumpun:[.004,.004,.492,.992],pelepah:[.508,.51,.488,.48],pisang:[.508,.142,.488,.34],polos:[.75,.05]};
 // k: wind strength
-const daun=(k=.006,o={})=>{const x=BH.mk({key:'daun'+k+(o.side||0),side:o.side??T.FrontSide,map,lift:1.75,soft:.62,edge:.16,rimK:.10,term:'#0a1c02',shade:'#e4f0ff',noflip:1,tembus:o.tembus??.5,
+const daun=(k=.006,o={})=>{const x=BH.mk({key:'daun'+k+(o.side||0),side:o.side??T.FrontSide,map,lift:1.75,soft:.62,edge:.16,rimK:.10,term:'#0a1c02',shade:'#e4f0ff',noflip:1,tembus:o.tembus??.62,
  vpars:'attribute vec2 aO;uniform float uT;',vpos:`#include <begin_vertex>
  float gA=0.;float gS=1.;
  #ifdef USE_INSTANCING
