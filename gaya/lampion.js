@@ -9,12 +9,12 @@ export function LAMPION({el,links,CALM,pusat}){
  const sc=new T.Scene,cam=new T.PerspectiveCamera(36,1,.5,260),Z0=22,AIR=-5.1;/* height of the water */cam.position.set(0,0,Z0);
  const U={t:{value:0},gl:{value:new T.Color(WARNA[0])},k:{value:0},naik:{value:0},rs:{value:new T.Vector2},hd:{value:0}};
  /* ---- sky: stars, a band of milky way, thin clouds lit from below by the lanterns ---- */
- const langit=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:{...U,h:{value:0},g0:{value:.2}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:`varying vec2 u;uniform float t,h,g0;uniform vec3 gl;uniform vec2 rs;${NS}
+ const langit=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:{...U,h:{value:0},g0:{value:.2}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:`varying vec2 u;uniform float t,h,g0,hd;uniform vec3 gl;uniform vec2 rs;${NS}
  vec3 bt(vec2 p,float s,float q){vec2 g=p*s,i=floor(g),f=fract(g)-.5;float a=h2(i+q);vec2 o=vec2(h2(i+q+3.),h2(i+q+9.))*.7-.35;float d=length(f-o),w=step(.86,a)*exp(-d*d*(90.+400.*h2(i)))*(.70+.14*sin(t*(.3+.6*a)+a*60.));return mix(vec3(.75,.85,1.),vec3(1.,.86,.68),h2(i+5.))*w;}
  void main(){float y=(u.y-h)/(1.-g0);vec2 p=vec2(u.x*rs.x/rs.y,u.y-h+g0);vec3 c=mix(vec3(.014,.026,.110),vec3(.003,.006,.034),pow(max(y,0.),.62));
  float z=exp(-max(y,0.)*3.4);c+=mix(vec3(.030,.045,.17),gl*.09,.30)*z;
  float m=exp(-pow((p.y-.62-.42*(p.x-.9))*3.4,2.));c+=vec3(.026,.030,.075)*m*pow(fb(p*5.+2.)*1.5,2.);
- c+=(bt(p,30.,0.)*.8+bt(p,62.,17.)*.4*(.5+m))*smoothstep(.02,.35,y);
+ c+=(bt(p,30.,0.)*.8+bt(p,62.,17.)*.4*(.5+m))*smoothstep(.02,.35,y)*(hd>.5?smoothstep(.74,.60,u.y):max(smoothstep(.28,.40,u.x),smoothstep(.40,.30,u.y)));// no stars behind the words
  float k=fb(vec2(p.x*1.5-t*.005,p.y*5.5+t*.002));k=smoothstep(.50,.78,k)*smoothstep(1.,.25,y);c=mix(c,mix(vec3(.018,.028,.095),gl*.10+.01,.42*z+.06),k*.50);
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
