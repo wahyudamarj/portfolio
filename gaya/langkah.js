@@ -7,17 +7,19 @@ const DASAR=-1.68,tanah=(x,z)=>max(DASAR,gy(x,z)),lantai=(x,z,y)=>max(tanah(x,z)
 const lepas=(p,y,r=R)=>{let t=0;for(let n=0;n<4;n++){let k=0;const q=PD.dorong(p.x,p.z,r,y+NAIK,y+TG);if(q){p.x+=q[0];p.z+=q[1];k+=hypot(q[0],q[1])}for(const[a,b,s]of dekatHit(p.x,p.z)){const dx=p.x-a,dz=p.z-b,l=hypot(dx,dz)||1e-4,o=s*.8+r-l;if(o>0){p.x+=dx/l*o;p.z+=dz/l*o;k+=o}}t+=k;if(k<.002)break}return t};
 const bebas=(x,z,y=tanah(x,z),r=R)=>{if(larang(x,z)||PD.dorong(x,z,r,y+NAIK,y+TG))return false;for(const[a,b,s]of dekatHit(x,z))if(hypot(x-a,z-b)<s*.8+r)return false;return true};
 const me={x:0,z:0,y:.12,h:0,v:0,vx:0,vz:0,vy:0,udara:0,gelap:9,minta:9,turn:0,w:0,ax:0,az:0,acc:0,limbung:0,dalam:0,gy:0,v0:V0,ys:.12};
-const taruh=(x,z,h=me.h)=>{const p={x,z};let y=lantai(x,z,tanah(x,z)+.1);lepas(p,y);me.x=p.x;me.z=p.z;me.y=me.ys=lantai(p.x,p.z,y+.1);me.h=h;me.vx=me.vz=me.vy=me.v=me.w=me.ax=me.az=0;me.udara=0;me.limbung=0;aman.l.length=0;aman.j=aman.s=0};
+const taruh=(x,z,h=me.h)=>{const p={x,z};let y=lantai(x,z,tanah(x,z)+.1);lepas(p,y);me.x=p.x;me.z=p.z;me.y=me.ys=lantai(p.x,p.z,y+.1);me.h=h;me.vx=me.vz=me.vy=me.v=me.w=me.ax=me.az=0;me.udara=0;me.limbung=0;me.anc=0;aman.l.length=0;aman.j=aman.s=0};
 const ev={},aman={t:0,j:0,s:0,l:[]};
 // wx,wz wanted direction (length 0..1), laju wanted speed, lompat pressed this frame
-const maju=(d,wx,wz,laju,lompat)=>{ev.tabrak=ev.mendarat=ev.lompat=ev.orang=ev.cebur=null;const w=hypot(wx,wz),v1=hypot(me.vx,me.vz);me.limbung=max(0,me.limbung-d);if(me.limbung>.25)laju*=.25;
+const maju=(d,wx,wz,laju,lompat)=>{ev.tabrak=ev.mendarat=ev.lompat=ev.orang=ev.cebur=ev.ancang=null;const w=hypot(wx,wz),v1=hypot(me.vx,me.vz);me.limbung=max(0,me.limbung-d);if(me.limbung>.25)laju*=.25;
  me.dalam=me.udara?0:max(0,AIR-me.y);laju*=1-.55*cl(me.dalam/.95,0,1);
  let tx=0,tz=0;if(w>.05){const a=atan2(wx,wz),b=beda(me.h,a),s=min(1,w);const c=me.udara?3.2:lerpk(v1,13,7.5);const wt=cl(b*9.5,-c,c);me.w+=(wt-me.w)*(1-exp(-d*17));let t=me.w*d;if(abs(t)>abs(b)&&t*b>0){t=b;me.w=b/d*.5}me.h+=t;me.turn=me.turn+((t/d)-me.turn)*(1-exp(-d*10));const f=max(.12,cos(min(abs(b),PI)))*s*laju;tx=sin(me.h)*f;tz=cos(me.h)*f}else{me.w*=exp(-d*14);me.h+=me.w*d;me.turn*=exp(-d*10)}
  const k=me.udara?1.6:w>.05?(laju>3?5.2:7.5):9;
  // speed eases in and out: the push itself builds up, so starts, stops and gear changes have no kink
  {const ex=1-exp(-d*(me.udara?30:22));me.ax+=((tx-me.vx)*k-me.ax)*ex;me.az+=((tz-me.vz)*k-me.az)*ex;me.vx+=me.ax*d;me.vz+=me.az*d}if(w<.05&&!me.udara&&hypot(me.vx,me.vz)<.05)me.vx=me.vz=0;
  // jump, forgiving: a little late after an edge, a little early before landing
- me.gelap=me.udara?me.gelap+d:0;me.minta=lompat?0:me.minta+d;if(me.minta<.14&&me.gelap<.11&&me.limbung<.3&&me.vy<=.1){me.vy=me.v0=V0*(me.dalam>.4?.72:1);me.udara=1;me.gelap=9;me.minta=9;ev.lompat=1}
+ me.gelap=me.udara?me.gelap+d:0;me.minta=lompat?0:me.minta+d;if(me.minta<.14&&me.gelap<.11&&me.limbung<.3&&me.vy<=.1&&!(me.anc>0)){me.anc=lerpk(v1,.10,.055);me.minta=9;ev.ancang=1}
+ // a short gather first: knees bend, then he goes
+ else if(me.anc>0&&(me.anc-=d)<=0){me.anc=0;me.vy=me.v0=V0*(me.dalam>.4?.72:1);me.udara=1;me.gelap=9;me.minta=9;ev.lompat=1}
  const x0=me.x,z0=me.z,n=max(1,Math.ceil(hypot(me.vx,me.vz)*d/.1));for(let i=0;i<n;i++){const p={x:me.x+me.vx*d/n,z:me.z+me.vz*d/n};if(larang(p.x,p.z)){if(!larang(p.x,me.z))p.z=me.z;else if(!larang(me.x,p.z))p.x=me.x;else{p.x=me.x;p.z=me.z}}
   const q=lepas(p,me.y);if(q>.001&&PD.dorong(p.x,p.z,R*.6,me.y+NAIK,me.y+TG)||larang(p.x,p.z)){ev.tabrak=v1;me.vx*=.2;me.vz*=.2;break}if(q>.012&&v1>3.2){const dx=p.x-me.x,dz=p.z-me.z,maju_=(dx*me.vx+dz*me.vz)/(v1*v1*d/n);if(maju_<.35)ev.tabrak=v1}me.x=p.x;me.z=p.z}
  // people and loose things
