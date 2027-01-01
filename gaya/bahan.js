@@ -26,6 +26,7 @@ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>
  ${o.tembus?`{float b=pow(max(dot(-V,directionalLights[0].direction),0.),2.5);outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(.52,.50,.14)*(b*.9+.10*(1.-gL))*${o.tembus.toFixed(2)};}`:''}
  if(uSp.x+uSp.z>0.){vec3 H=normalize(directionalLights[0].direction+V);float hl=pow(max(dot(normal,H),0.),uSp.y);outgoingLight+=directionalLights[0].color*uSp.x*hl*(.15+.85*gL);vec3 wr=inverseTransformDirection(reflect(-V,normal),viewMatrix);outgoingLight+=lgt(wr,clamp(8.-log2(uSp.y+1.),1.,7.))*uSp.z*(.35+.65*pow(f,2.))*(.45+.55*gL);}${o.rinci||o.rl?RL:''}${o.sss?`{float b=pow(max(dot(-V,directionalLights[0].direction),0.),2.)*pow(f,1.5);outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(1.,.22,.09)*b*.55*(${o.sss}).r*.8;}`:''}
  #endif
+ ${o.nyala||''}
  }
  #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'bahan'+(o.key||'');return m};
 const RP=`uniform sampler2D tK,tB;uniform mat3 normalMatrix;varying vec3 vPo,vNo;`;

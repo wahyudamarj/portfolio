@@ -80,7 +80,8 @@ export function LAMPION({el,links,CALM,pusat}){
  const putar=o=>{if(vo===o)return;if(vo)vo.pT=0;vo=o;clearTimeout(vtm);vid.pause();if(!o||CALM||!o.a.dataset.v)return;vtm=setTimeout(()=>{if(vo!==o)return;L.forEach(q=>{if(q!==o){q.m.material.uniforms.pv.value=0;q.m.material.uniforms.v.value=kosong}});vt?.dispose();vt=null;vid.src=`karya/loop/${o.a.dataset.v}.mp4`;vid.oncanplay=()=>{if(vo!==o)return;if(!vt){vt=new T.VideoTexture(vid);vt.colorSpace=T.SRGBColorSpace}o.m.material.uniforms.v.value=vt;o.pT=1;vid.play().catch(()=>{})};vid.load()},hp?450:160)};
  const pilih=(q,kasar)=>{if(q===k&&hidupk>1)return;k=q;geser=gT=0;L.forEach(o=>{if(o.k===k)muatG(o)});di=null;putar(null)};
  const v1=new T.Vector3,gc=new T.Color;
- const gerakan=(d,t)=>{naik+=(tuju-naik)*(1-exp(-d*2.2));U.naik.value=naik;geser+=(gT-geser)*(1-exp(-d*9));U.k.value+=(k-U.k.value)*(1-exp(-d*5));gc.set(WARNA[intip>=0?intip:k]);U.gl.value.lerp(gc,1-exp(-d*2.4));
+ /* the first time, they rise briskly: nobody should have to wait for them */let tiba=0;L.forEach(o=>{if(!o.k)o.p.set(R(-5,9),AIR-2.5,R(-11,-5))});
+ const gerakan=(d,t)=>{if(tuju)tiba+=d;const laju=1+.9*(1-ss(.5,1.6,tiba));naik+=(tuju-naik)*(1-exp(-d*2.2*laju));U.naik.value=naik;geser+=(gT-geser)*(1-exp(-d*9));U.k.value+=(k-U.k.value)*(1-exp(-d*5));gc.set(WARNA[intip>=0?intip:k]);U.gl.value.lerp(gc,1-exp(-d*2.4));
   const tn=kr?L.find(o=>o.k===k&&o.j===Math.round(geser)):di;if(tn!==vo&&hidupk>2)putar(tn||null);
   // pushing the air with the pointer
   kv[0]*=exp(-d*5);kv[1]*=exp(-d*5);
@@ -90,7 +91,7 @@ export function LAMPION({el,links,CALM,pusat}){
    else{o.b.copy(o.far);o.b.x+=sin(t0*.04)*1.2;o.b.y+=sin(t0*.10)*.4;ts=.50;on=0;if(intip===o.k){o.b.z=lerpN(o.b.z,-13,.75);o.b.x*=.62;o.b.y=1.2+o.b.y*.6;ts=.60;on=.55}}
    if(naik<.98){const e=1-ss(0,1,naik*1.6-(o.j*.05));o.b.y-=e*(o.b.y-AIR+3.2)}
    // springs: they start slowly, pass one another, and settle with a sway
-   const st=mine?15:6,dm=mine?7.4:4.9,q=min(d,.033),ax=(o.b.x-o.p.x)*st-o.v.x*dm,ay=(o.b.y-o.p.y)*st-o.v.y*dm,az=(o.b.z-o.p.z)*st*.8-o.v.z*dm;o.v.x+=ax*q;o.v.y+=ay*q;o.v.z+=az*q;
+   const st=mine?15*laju*laju:6,dm=mine?7.4*laju:4.9,q=min(d,.033),ax=(o.b.x-o.p.x)*st-o.v.x*dm,ay=(o.b.y-o.p.y)*st-o.v.y*dm,az=(o.b.z-o.p.z)*st*.8-o.v.z*dm;o.v.x+=ax*q;o.v.y+=ay*q;o.v.z+=az*q;
    if(mine&&!kr&&o!==di){const X=(kursor[0]-W/2)*px,Y=(H*.80-kursor[1])*px,l=hypot(o.p.x-X,o.p.y-Y),g=exp(-l*l/7);o.v.x+=kv[0]*g*q*.22;o.v.y+=kv[1]*g*q*.22}
    if(CALM&&hidupk>3){o.p.copy(o.b);o.v.set(0,0,0)}else o.p.addScaledVector(o.v,q);
    const rz=cl(-o.v.x*.030,-.26,.26)+sin(t0*.35)*.012,ry=cl(o.v.x*.04,-.5,.5)+(mine?(o===di?0:(o.p.x-(hp?0:4))*-.012):sin(t0*.1)*.7),rx=cl(o.v.y*.02,-.3,.3);o.ro.x+=(rx-o.ro.x)*(1-exp(-d*5));o.ro.y+=(ry-o.ro.y)*(1-exp(-d*4));o.ro.z+=(rz-o.ro.z)*(1-exp(-d*4));
@@ -101,8 +102,11 @@ export function LAMPION({el,links,CALM,pusat}){
  const lerpN=(a,b,t)=>a+(b-a)*t;
  let last=0,raf=0,jalan=0,ft=[];const loop=ms=>{if(!jalan)return;raf=requestAnimationFrame(loop);if(document.hidden)return;const raw=(ms-last)/1000||.016,d=min(.05,raw);last=ms;hidupk++;if(!CALM)U.t.value+=d;gerakan(d,U.t.value);
   if(!CALM&&!hp){cam.position.x+=((kursor[0]/W-.5)*1.1-cam.position.x)*(1-exp(-d*2))}
-  c2.copy(cam);c2.position.y=2*AIR-cam.position.y;c2.setViewOffset(W,H,0,-(.5-.80)*H,W,H);c2.updateProjectionMatrix();air.visible=pd.visible=false;const h0=langit.material.uniforms.h.value;/* mirrored: the sky ends at the same line, seen upside down */langit.material.uniforms.h.value=.80-.0;r.setRenderTarget(RT);r.render(sc,c2);r.setRenderTarget(null);langit.material.uniforms.h.value=h0;air.visible=pd.visible=true;r.render(sc,cam);
+  lukisAir();lukis();
   if(ft.push(raw)>50){const m=[...ft].sort((a,b)=>a-b)[25];ft=[];if(m>.026&&mutu>.6){mutu=max(.6,mutu*.82);ukur()}}};
+ const lukisAir=()=>{c2.copy(cam);c2.position.y=2*AIR-cam.position.y;c2.setViewOffset(W,H,0,-(.5-.80)*H,W,H);c2.updateProjectionMatrix();air.visible=pd.visible=false;const h0=langit.material.uniforms.h.value;/* mirrored: the sky ends at the same line, seen upside down */langit.material.uniforms.h.value=.80-.0;r.setRenderTarget(RT);r.render(sc,c2);r.setRenderTarget(null);langit.material.uniforms.h.value=h0;air.visible=pd.visible=true},lukis=()=>r.render(sc,cam);
+ // everything the graphics card needs, made ready in quiet moments before anyone gets here
+ const siapkan=async()=>{const sela=()=>new Promise(f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:500}):setTimeout(f,80));r.setRenderTarget(RT);const a=r.compileAsync(sc,cam);r.setRenderTarget(null);await a;await r.compileAsync(sc,cam);for(const f of[lukisAir,lukis]){await sela();if(jalan||!W)return;f()}};
  addEventListener('resize',ukur);ukur();pilih(0);
- const api={get k(){return k},L,U,pilih,ukur,intip:q=>{intip=q===k?-1:q},masuk:p=>{tuju=p},sorot:a=>{const o=a?L.find(q=>q.a===a):null;if(o&&o.k!==k)return;di=o},gulir:n=>{gT=cl(n,0,jml[k]-1)},get geser(){return geser},get tuju(){return gT},jml,angin:(x,y,dx,dy)=>{kursor=[x,y];kv[0]+=cl(dx,-60,60)*.9;kv[1]-=cl(dy,-60,60)*.9},
+ const api={siapkan,get k(){return k},L,U,pilih,ukur,intip:q=>{intip=q===k?-1:q},masuk:p=>{tuju=p},sorot:a=>{const o=a?L.find(q=>q.a===a):null;if(o&&o.k!==k)return;di=o},gulir:n=>{gT=cl(n,0,jml[k]-1)},get geser(){return geser},get tuju(){return gT},jml,angin:(x,y,dx,dy)=>{kursor=[x,y];kv[0]+=cl(dx,-60,60)*.9;kv[1]-=cl(dy,-60,60)*.9},
   hidup:on=>{if(on&&!jalan){jalan=1;last=performance.now();ft=[];raf=requestAnimationFrame(loop);if(vo&&!CALM)vid.play().catch(()=>{});setTimeout(()=>L.forEach((o,i)=>setTimeout(()=>muatG(o),i*60)),900)}else if(!on&&jalan){jalan=0;cancelAnimationFrame(raf);vid.pause()}}};return api}
